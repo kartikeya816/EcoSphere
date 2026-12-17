@@ -2,11 +2,21 @@ async function loadHistory() {
 
     const historyDiv = document.getElementById("history");
 
+    if (!historyDiv) {
+        console.error("Element with id='history' not found in history.html");
+        return;
+    }
+
     try {
 
         const response = await fetch(
             "http://localhost:8080/api/reports"
         );
+
+        if (!response.ok) {
+            throw new Error("Failed to load reports: " + response.status);
+        }
+
 
         const reports = await response.json();
 

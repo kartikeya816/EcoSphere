@@ -59,4 +59,5 @@ public class UserController {
 
         throw new RuntimeException("Invalid admin email or password");
     }
+
 }

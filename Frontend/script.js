@@ -5,6 +5,7 @@ async function submitReport() {
     const image = document.getElementById("image").files[0];
     const location = document.getElementById("location").value;
     const description = document.getElementById("description").value;
+    const wasteType = document.getElementById("wasteType").value;
     const latitude = document.getElementById("latitude").value;
     const longitude = document.getElementById("longitude").value;
     const result = document.getElementById("result");
@@ -33,6 +34,7 @@ async function submitReport() {
 
     formData.append("location", location);
     formData.append("description", description);
+    formData.append("wasteType", wasteType);
     formData.append("latitude", latitude);
     formData.append("longitude", longitude);
     result.innerText = "Uploading and detecting waste...";

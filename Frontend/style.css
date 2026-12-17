@@ -294,8 +294,8 @@ footer {
 
 
     main {
-    width: 90%;
-}
+        width: 90%;
+    }
 
     .home-hero {
         padding: 40px 30px;
@@ -338,8 +338,8 @@ footer {
 
 
     header {
-    padding: 0 5%;
-}
+        padding: 0 5%;
+    }
 
     nav a {
         margin-left: 10px;
@@ -470,6 +470,17 @@ footer {
     margin-bottom: 20px;
 }
 
+.report-form .waste-category-select {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #285342;
+    border-radius: 7px;
+    background: #102d23;
+    color: #c9d8d2;
+    font-size: 14px;
+}
+
 .report-form textarea {
     height: 140px;
     margin-bottom: 20px;
@@ -501,9 +512,9 @@ footer {
 
 
     .report-page-card {
-    grid-template-columns: 1fr;
-    padding: 25px;
-}
+        grid-template-columns: 1fr;
+        padding: 25px;
+    }
 
     .upload-box {
         min-height: 280px;
@@ -616,8 +627,8 @@ footer {
 @media (max-width: 650px) {
 
     .track-page-card {
-    padding: 40px 25px;
-}
+        padding: 40px 25px;
+    }
 
     .track-input {
         flex-direction: column;
@@ -743,9 +754,9 @@ footer {
 
 
     .about-main-card {
-    grid-template-columns: 1fr;
-    padding: 30px;
-}
+        grid-template-columns: 1fr;
+        padding: 30px;
+    }
 
     .about-features {
         grid-template-columns: 1fr;
@@ -903,8 +914,8 @@ footer {
 
 
     .dashboard-grid {
-    grid-template-columns: 1fr;
-}
+        grid-template-columns: 1fr;
+    }
 
     .assignment-card {
         grid-template-columns: 1fr;

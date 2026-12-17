@@ -13,14 +13,23 @@ public class Assignment {
 
     private Integer reportId;
     private Integer workerId;
+
     private LocalDateTime assignedAt;
+
     private String status;
+
+    // Worker verification proof
+    private String beforeImagePath;
+    private String afterImagePath;
+    private String completionNote;
+    private LocalDateTime submittedAt;
 
     public Assignment() {}
 
     @PrePersist
     public void prePersist() {
         assignedAt = LocalDateTime.now();
+
         if (status == null) {
             status = "ASSIGNED";
         }
@@ -64,5 +73,37 @@ public class Assignment {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getBeforeImagePath() {
+        return beforeImagePath;
+    }
+
+    public void setBeforeImagePath(String beforeImagePath) {
+        this.beforeImagePath = beforeImagePath;
+    }
+
+    public String getAfterImagePath() {
+        return afterImagePath;
+    }
+
+    public void setAfterImagePath(String afterImagePath) {
+        this.afterImagePath = afterImagePath;
+    }
+
+    public String getCompletionNote() {
+        return completionNote;
+    }
+
+    public void setCompletionNote(String completionNote) {
+        this.completionNote = completionNote;
+    }
+
+    public LocalDateTime getSubmittedAt() {
+        return submittedAt;
+    }
+
+    public void setSubmittedAt(LocalDateTime submittedAt) {
+        this.submittedAt = submittedAt;
     }
 }

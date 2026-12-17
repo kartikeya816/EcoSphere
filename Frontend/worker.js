@@ -1,110 +1,168 @@
 async function loadAssignments() {
-
     const workerId = localStorage.getItem("workerId");
-    const assignmentsDiv = document.getElementById("assignments");
+    const box = document.getElementById("assignments");
 
-
-
-    assignmentsDiv.innerText = "Loading assignments...";
+    box.innerText = "Loading assignments...";
 
     try {
-
-        const response = await fetch(
-            "http://localhost:8080/api/assignments/worker/" + workerId
+        const res = await fetch(
+            `http://localhost:8080/api/assignments/worker/${workerId}`
         );
 
-        const assignments = await response.json();
+        if (!res.ok) throw new Error("Failed to load assignments");
 
-        assignmentsDiv.innerHTML = "";
+        const assignments = await res.json();
+        box.innerHTML = "";
 
-        if (assignments.length === 0) {
-            assignmentsDiv.innerText = "No assignments found.";
+        if (!assignments.length) {
+            box.innerText = "No assignments found.";
             return;
         }
 
-        for (const assignment of assignments) {
-
-            const reportResponse = await fetch(
-                "http://localhost:8080/api/assignments/"
-                + assignment.id
-                + "/report"
+        for (const a of assignments) {
+            const res = await fetch(
+                `http://localhost:8080/api/assignments/${a.id}/report`
             );
 
-            const report = await reportResponse.json();
+            if (!res.ok) continue;
 
-            assignmentsDiv.innerHTML +=
-                "<div class='card'>" +
+            const r = await res.json();
 
-                "<img src='http://localhost:8080/api/reports/image/"
-                + report.imagePath.split("\\").pop()
-                + "' class='worker-report-image'>" +
+            let actions = "";
 
-                "<h3>Assignment #" + assignment.id + "</h3>" +
+            if (a.status === "ASSIGNED") {
+                actions = `
+                    <button onclick="updateStatus(${a.id},'IN_PROGRESS')">
+                        Start Work
+                    </button>`;
+            }
 
-                "<p><b>Report ID:</b> " + report.id + "</p>" +
+            else if (a.status === "IN_PROGRESS") {
+                actions = `
+                    <div class="proof-form">
+                        <h4>Submit Completion Proof</h4>
 
-                "<p><b>Tracking Code:</b> " + report.hashCode + "</p>" +
+                        <label>Before Image</label>
+                        <input type="file" id="before-${a.id}" accept="image/*">
 
-                "<p><b>Waste Type:</b> " + report.wasteType + "</p>" +
+                        <label>After Image</label>
+                        <input type="file" id="after-${a.id}" accept="image/*">
 
-                "<p><b>Location:</b> " + report.location + "</p>" +
+                        <textarea id="note-${a.id}"
+                            placeholder="Completion note..."></textarea>
 
-                "<p><b>Description:</b> " + report.description + "</p>" +
+                        <button onclick="submitProof(${a.id})">
+                            Submit for Verification
+                        </button>
+                    </div>`;
+            }
 
-                "<p><b>Status:</b> " + assignment.status + "</p>" +
+            else if (a.status === "PENDING_VERIFICATION") {
+                actions = `<p>✓ Waiting for admin verification.</p>`;
+            }
 
-                "<button onclick=\"updateStatus("
-                + assignment.id
-                + ", 'IN_PROGRESS')\">Start Work</button>" +
+            else if (a.status === "WORK_REQUIRED") {
+                actions = `
+                    <p>⚠ Further work required.</p>
+                    <button onclick="updateStatus(${a.id},'IN_PROGRESS')">
+                        Resume Work
+                    </button>`;
+            }
 
-                "<button onclick=\"updateStatus("
-                + assignment.id
-                + ", 'COMPLETED')\">Complete</button>" +
+            box.innerHTML += `
+                <div class="card">
 
-                "</div>";
+                    <img src="http://localhost:8080/api/reports/image/${
+                r.imagePath.split("\\").pop()
+            }" class="worker-report-image">
+
+                    <h3>Assignment #${a.id}</h3>
+
+                    <p><b>Report:</b> #${r.id}</p>
+                    <p><b>Tracking Code:</b> ${r.hashCode || "N/A"}</p>
+                    <p><b>Waste:</b> ${r.wasteType || "Unknown"}</p>
+                    <p><b>Location:</b> ${r.location || "Unknown"}</p>
+                    <p><b>Description:</b> ${r.description || "None"}</p>
+                    <p><b>Status:</b> ${a.status}</p>
+
+                    ${actions}
+
+                </div>`;
         }
 
     } catch (error) {
-
-        assignmentsDiv.innerText =
-            "Could not connect to EcoSphere server.";
-
+        box.innerText = "Could not connect to EcoSphere server.";
         console.error(error);
     }
 }
 
 
-async function updateStatus(assignmentId, status) {
-
+async function updateStatus(id, status) {
     try {
-
-        const response = await fetch(
-            "http://localhost:8080/api/assignments/" +
-            assignmentId +
-            "/status?status=" +
-            status,
-            {
-                method: "PUT"
-            }
+        const res = await fetch(
+            `http://localhost:8080/api/assignments/${id}/status?status=${status}`,
+            { method: "PUT" }
         );
 
-        if (response.ok) {
-            loadAssignments();
-        } else {
+        if (!res.ok) {
             alert("Could not update status.");
+            return;
         }
 
-    } catch (error) {
+        loadAssignments();
 
+    } catch (error) {
         console.error(error);
         alert("Could not connect to EcoSphere server.");
     }
 }
+
+
+async function submitProof(id) {
+    const before = document.getElementById(`before-${id}`);
+    const after = document.getElementById(`after-${id}`);
+    const note = document.getElementById(`note-${id}`);
+
+    if (!before.files.length || !after.files.length) {
+        alert("Both Before and After images are required.");
+        return;
+    }
+
+    const data = new FormData();
+
+    data.append("beforeImage", before.files[0]);
+    data.append("afterImage", after.files[0]);
+    data.append("completionNote", note.value);
+
+    try {
+        const res = await fetch(
+            `http://localhost:8080/api/assignments/${id}/proof`,
+            {
+                method: "POST",
+                body: data
+            }
+        );
+
+        if (!res.ok) {
+            alert("Proof submission failed.");
+            return;
+        }
+
+        alert("Proof submitted. Waiting for admin verification.");
+        loadAssignments();
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not connect to EcoSphere server.");
+    }
+}
+
+
 function logout() {
     localStorage.removeItem("workerId");
 }
-const workerId = localStorage.getItem("workerId");
 
-if (workerId) {
+
+if (localStorage.getItem("workerId")) {
     loadAssignments();
 }

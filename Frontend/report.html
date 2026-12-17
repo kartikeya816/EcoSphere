@@ -1,23 +1,19 @@
 <!DOCTYPE html>
-
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-
     <title>EcoSphere | Report Waste</title>
 
     <link rel="stylesheet" href="style.css">
-
 
 </head>
 
 <body>
 
 <header>
-
 
     <div class="logo">
         <span>♻</span> EcoSphere
@@ -30,11 +26,9 @@
         <a href="about.html">About</a>
     </nav>
 
-
 </header>
 
 <main>
-
 
     <section class="page-header">
 
@@ -43,13 +37,15 @@
         <h1>Report Waste</h1>
 
         <span>
-        Upload an image and tell us where the waste is located.
-    </span>
+            Upload an image and tell us where the waste is located.
+        </span>
 
     </section>
 
 
     <section class="report-page-card">
+
+        <!-- IMAGE UPLOAD -->
 
         <div class="upload-box" onclick="openImagePicker(event)">
 
@@ -64,11 +60,21 @@
                 you want to report.
             </p>
 
-            <input type="file" id="image" accept="image/*" onclick="event.stopPropagation()">
-            <img id="imagePreview" class="image-preview" alt="Selected waste image">
+            <input
+                    type="file"
+                    id="image"
+                    accept="image/*"
+                    onclick="event.stopPropagation()">
+
+            <img
+                    id="imagePreview"
+                    class="image-preview"
+                    alt="Selected waste image">
 
         </div>
 
+
+        <!-- REPORT FORM -->
 
         <div class="report-form">
 
@@ -81,10 +87,32 @@
                     id="location"
                     placeholder="e.g. Library Block A">
 
-            <p id="locationStatus">Detecting your location...</p>
+            <p id="locationStatus">
+                Detecting your location...
+            </p>
 
-            <input type="hidden" id="latitude">
-            <input type="hidden" id="longitude">
+            <input
+                    type="hidden"
+                    id="latitude">
+
+            <input
+                    type="hidden"
+                    id="longitude">
+
+            <label for="wasteType">
+                Waste Category (optional)
+            </label>
+
+            <select id="wasteType" class="waste-category-select">
+                <option value="">Let AI detect, or leave unclassified</option>
+                <option value="Plastic">Plastic</option>
+                <option value="Paper">Paper</option>
+                <option value="Glass">Glass</option>
+                <option value="Metal">Metal</option>
+                <option value="Organic">Organic</option>
+                <option value="E-waste">E-waste</option>
+                <option value="Other">Other</option>
+            </select>
 
 
             <label for="description">
@@ -107,11 +135,10 @@
 
     </section>
 
-
 </main>
 
-<footer>
 
+<footer>
 
     <div class="footer-logo">
         ♻ EcoSphere
@@ -121,8 +148,8 @@
         Smart Waste Management
     </p>
 
-
 </footer>
+
 
 <script src="script.js"></script>
 
